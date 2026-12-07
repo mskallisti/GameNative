@@ -67,7 +67,9 @@ class AutoScreenSizeTest {
         container.setResolvedScreenSize(Container.DEFAULT_SCREEN_SIZE_16_9)
         assertEquals(Container.DEFAULT_SCREEN_SIZE_16_9, container.screenSize)
         assertEquals(Container.SCREEN_SIZE_AUTO, container.storedScreenSize)
-        assertEquals(Container.SCREEN_SIZE_AUTO, ContainerUtils.toContainerData(container).screenSize)
+        installFakePrefManager(FakeDataStore()).use {
+            assertEquals(Container.SCREEN_SIZE_AUTO, ContainerUtils.toContainerData(container).screenSize)
+        }
     }
 
     @Test
@@ -107,6 +109,10 @@ class AutoScreenSizeTest {
     }
 
     private fun intentConfig(config: JSONObject): ContainerData {
+        // Fields whose parse defaults read PrefManager / the device; given here so the parser needs neither.
+        if (!config.has("cpuList")) config.put("cpuList", "0,1,2,3")
+        if (!config.has("cpuListWoW64")) config.put("cpuListWoW64", "0,1,2,3")
+        if (!config.has("suspendPolicy")) config.put("suspendPolicy", "manual")
         val intent = Intent("app.gamenative.LAUNCH_GAME")
             .putExtra("app_id", 400)
             .putExtra("container_config", config.toString())
