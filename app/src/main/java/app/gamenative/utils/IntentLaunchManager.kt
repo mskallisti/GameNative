@@ -148,6 +148,7 @@ object IntentLaunchManager {
             when {
                 override != null && baseConfig != null -> mergeConfigurations(baseConfig, override)
                 override != null -> override.copy(
+                    screenSize = override.screenSize.ifEmpty { PluviaApp.getDefaultScreenSize() },
                     wincomponents = RedistComponents.withoutExternalRedistOff(override.wincomponents)
                         .ifBlank { Container.DEFAULT_WINCOMPONENTS },
                 )
@@ -201,7 +202,9 @@ object IntentLaunchManager {
     private fun validateContainerConfig(config: ContainerData): List<String> {
         val issues = mutableListOf<String>()
 
-        if (!config.screenSize.matches(Regex("\\d+x\\d+"))) {
+        if (config.screenSize.isNotEmpty() && !config.screenSize.equals(Container.SCREEN_SIZE_AUTO, ignoreCase = true) &&
+            !config.screenSize.matches(Regex("\\d+x\\d+"))
+        ) {
             issues.add("Invalid screen size format: ${config.screenSize}. Expected format: WIDTHxHEIGHT (e.g., 1920x1080)")
         }
 
@@ -230,7 +233,8 @@ object IntentLaunchManager {
         // Only include non-default values to avoid overriding existing container settings
         val config = ContainerData(
             name = if (json.has("name")) json.getString("name") else "",
-            screenSize = if (json.has("screenSize")) json.getString("screenSize") else PluviaApp.getDefaultScreenSize(),
+            // "" = not given, so the container keeps its own size (see mergeConfigurations)
+            screenSize = if (json.has("screenSize")) json.getString("screenSize") else "",
             envVars = if (json.has("envVars")) json.getString("envVars") else Container.DEFAULT_ENV_VARS,
             graphicsDriver = if (json.has("graphicsDriver")) json.getString("graphicsDriver") else Container.DEFAULT_GRAPHICS_DRIVER,
             graphicsDriverVersion = if (json.has("graphicsDriverVersion")) json.getString("graphicsDriverVersion") else "",
@@ -298,13 +302,12 @@ object IntentLaunchManager {
         // Quick return if no actual overrides
         if (override == base) return base
 
-        return ContainerData(
+        // Start from the base so every field the override schema doesn't cover (wine version,
+        // container variant, emulator, ...) keeps the container's own value.
+        return base.copy(
             name = override.name.ifEmpty { base.name },
-            screenSize = if (override.screenSize != base.screenSize) {
-                override.screenSize
-            } else {
-                base.screenSize
-            },
+            // "" = not given in the intent
+            screenSize = override.screenSize.ifEmpty { base.screenSize },
             // Not part of the intent override schema: always the container's own setting.
             gamescopeOutputResolution = base.gamescopeOutputResolution,
             envVars = if (override.envVars != Container.DEFAULT_ENV_VARS) override.envVars else base.envVars,

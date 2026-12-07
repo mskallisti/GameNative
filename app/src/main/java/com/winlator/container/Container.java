@@ -43,6 +43,8 @@ public class Container {
     public static final String DEFAULT_SCREEN_SIZE_16_9 = "1280x720";
     public static final String DEFAULT_SCREEN_SIZE_16_10 = "1280x800";
     public static final String DEFAULT_SCREEN_SIZE_4_3 = "1280x960";
+    /** Screen size that follows the display the game is shown on, resolved at each launch. */
+    public static final String SCREEN_SIZE_AUTO = "auto";
     public static final String DEFAULT_GRAPHICS_DRIVER = DefaultVersion.DEFAULT_GRAPHICS_DRIVER;
     public static final String DEFAULT_AUDIO_DRIVER = "pulseaudio";
     public static final String AUDIO_DRIVER_GNAUDIO = "gnaudio";
@@ -101,6 +103,7 @@ public class Container {
     public final String id;
     private String name;
     private String screenSize = DEFAULT_SCREEN_SIZE_16_9;
+    private transient String resolvedScreenSize = null;
     private String envVars = DEFAULT_ENV_VARS;
     private String graphicsDriver = DEFAULT_GRAPHICS_DRIVER;
     private String dxwrapper = DEFAULT_DXWRAPPER;
@@ -276,12 +279,28 @@ public class Container {
         this.name = name;
     }
 
+    /** The size this session runs at: the launch-resolved size when the stored value is "auto". */
     public String getScreenSize() {
+        return resolvedScreenSize != null ? resolvedScreenSize : screenSize;
+    }
+
+    /** The stored value, which may be {@link #SCREEN_SIZE_AUTO}; this is what editors show and save. */
+    public String getStoredScreenSize() {
         return screenSize;
+    }
+
+    public boolean isAutoScreenSize() {
+        return SCREEN_SIZE_AUTO.equalsIgnoreCase(screenSize);
+    }
+
+    /** Sets the size for this session only (never saved); null clears it. */
+    public void setResolvedScreenSize(String resolvedScreenSize) {
+        this.resolvedScreenSize = resolvedScreenSize;
     }
 
     public void setScreenSize(String screenSize) {
         this.screenSize = screenSize;
+        this.resolvedScreenSize = null;
     }
 
     public String getEnvVars() {

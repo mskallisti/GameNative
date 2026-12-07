@@ -947,6 +947,7 @@
     <string name="exec_arguments_example">Example: -dx11</string>
     <string name="language">Language</string>
     <string name="screen_size">Screen Size</string>
+    <string name="screen_size_auto_entry" translatable="false">auto (Match display)</string>
     <string name="width">Width</string>
     <string name="height">Height</string>
     <string name="audio_driver">Audio Driver</string>

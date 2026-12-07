@@ -239,7 +239,10 @@ private fun rememberContainerConfigDialogStaticData(): ContainerConfigDialogStat
         }
 
     return ContainerConfigDialogStaticData(
-        screenSizes = stringArrayResource(R.array.screen_size_entries).toList(),
+        // "Custom" stays first; "auto (Match display)" follows it. Its first word is the stored value.
+        screenSizes = stringArrayResource(R.array.screen_size_entries).toList().let { sizes ->
+            listOf(sizes.first(), stringResource(R.string.screen_size_auto_entry)) + sizes.drop(1)
+        },
         baseGraphicsDrivers = stringArrayResource(R.array.graphics_driver_entries).toList(),
         dxWrappers = stringArrayResource(R.array.dxwrapper_entries).toList(),
         displayRenderers = stringArrayResource(R.array.displayrenderers_entries).toList(),

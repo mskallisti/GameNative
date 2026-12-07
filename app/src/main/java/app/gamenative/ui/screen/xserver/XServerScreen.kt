@@ -159,6 +159,8 @@ import app.gamenative.ui.widget.PerformanceHudView
 import app.gamenative.utils.AssetUtils
 import app.gamenative.utils.AppExitRecorder
 import app.gamenative.utils.ContainerUtils
+import app.gamenative.utils.IntentLaunchManager
+import app.gamenative.utils.ScreenSizeResolver
 import app.gamenative.utils.downloader.CoreDriverDownloader
 import app.gamenative.utils.protonFixes.CommonControlsV6
 import app.gamenative.utils.CustomGameScanner
@@ -630,7 +632,15 @@ fun XServerScreen(
     }
 
     val container = remember(appId) {
-        ContainerUtils.getContainer(context, appId)
+        // An intent launch's container_config override lives in memory only; reading the container
+        // from disk here would drop it, so take the container with the override applied.
+        val launchContainer = if (IntentLaunchManager.hasTemporaryOverride(appId)) {
+            ContainerUtils.getOrCreateContainerWithOverride(context, appId)
+        } else {
+            ContainerUtils.getContainer(context, appId)
+        }
+        ScreenSizeResolver.resolveForLaunch(context, launchContainer)
+        launchContainer
     }
     val launchCancel = remember(appId) { AtomicBoolean(false).also { launchCancelled = it } }
     val ui = remember { XServerScreenState(container, context) }
