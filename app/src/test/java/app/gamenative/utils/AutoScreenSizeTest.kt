@@ -40,6 +40,25 @@ class AutoScreenSizeTest {
     }
 
     @Test
+    fun `auto on the screen it was last used on keeps the same size`() {
+        // Nova alone, launched twice: 4:3 both times, nothing changes.
+        assertEquals(Container.DEFAULT_SCREEN_SIZE_4_3, ScreenSizeResolver.sizeForLaunch("auto", 960, 1280))
+        assertEquals(Container.DEFAULT_SCREEN_SIZE_4_3, ScreenSizeResolver.sizeForLaunch("auto", 960, 1280))
+    }
+
+    @Test
+    fun `auto changes size only when the screen setup changes`() {
+        assertEquals(Container.DEFAULT_SCREEN_SIZE_4_3, ScreenSizeResolver.sizeForLaunch("auto", 960, 1280))
+        assertEquals(Container.DEFAULT_SCREEN_SIZE_16_9, ScreenSizeResolver.sizeForLaunch("auto", 1080, 1920))
+    }
+
+    @Test
+    fun `a fixed size is never changed, whatever the display`() {
+        assertEquals("1280x960", ScreenSizeResolver.sizeForLaunch("1280x960", 1080, 1920))
+        assertEquals("800x600", ScreenSizeResolver.sizeForLaunch("800x600", 960, 1280))
+    }
+
+    @Test
     fun `the resolved size is used for the session but auto is what gets saved`() {
         val container = Container("STEAM_1")
         container.screenSize = Container.SCREEN_SIZE_AUTO

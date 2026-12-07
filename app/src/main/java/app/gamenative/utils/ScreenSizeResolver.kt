@@ -29,12 +29,25 @@ object ScreenSizeResolver {
         }
     }
 
+    /**
+     * The size a launch runs at. A fixed stored size is never changed. "auto" takes the preset that
+     * matches the display's shape, so it only differs from the last session's size when the screen
+     * setup changed (Nova alone vs TV vs external display).
+     */
+    @JvmStatic
+    fun sizeForLaunch(storedSize: String, displayWidth: Int, displayHeight: Int): String =
+        if (storedSize.equals(Container.SCREEN_SIZE_AUTO, ignoreCase = true)) {
+            presetForDisplay(displayWidth, displayHeight)
+        } else {
+            storedSize
+        }
+
     /** Sets the session's screen size on [container] when it is stored as "auto"; no-op otherwise. */
     @JvmStatic
     fun resolveForLaunch(context: Context, container: Container) {
         if (!container.isAutoScreenSize) return
         val size = targetDisplaySize(context, container)
-        val preset = if (size != null) presetForDisplay(size.x, size.y) else PluviaAppDefaults.screenSize()
+        val preset = if (size != null) sizeForLaunch(container.storedScreenSize, size.x, size.y) else PluviaAppDefaults.screenSize()
         container.setResolvedScreenSize(preset)
         Timber.i("Screen size auto -> %s (display %s)", preset, size?.let { "${it.x}x${it.y}" } ?: "unknown")
     }
