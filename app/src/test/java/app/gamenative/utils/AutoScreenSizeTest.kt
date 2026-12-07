@@ -25,8 +25,8 @@ class AutoScreenSizeTest {
 
     @Test
     fun `a 16 by 9 display gets the 16 by 9 preset`() {
-        assertEquals(Container.DEFAULT_SCREEN_SIZE_16_9, ScreenSizeResolver.presetForDisplay(1080, 1920))
-        assertEquals(Container.DEFAULT_SCREEN_SIZE_16_9, ScreenSizeResolver.presetForDisplay(3840, 2160))
+        assertEquals(ScreenSizeResolver.AUTO_SIZE_16_9, ScreenSizeResolver.presetForDisplay(1080, 1920))
+        assertEquals(ScreenSizeResolver.AUTO_SIZE_16_9, ScreenSizeResolver.presetForDisplay(3840, 2160))
     }
 
     @Test
@@ -49,7 +49,7 @@ class AutoScreenSizeTest {
     @Test
     fun `auto changes size only when the screen setup changes`() {
         assertEquals(Container.DEFAULT_SCREEN_SIZE_4_3, ScreenSizeResolver.sizeForLaunch("auto", 960, 1280))
-        assertEquals(Container.DEFAULT_SCREEN_SIZE_16_9, ScreenSizeResolver.sizeForLaunch("auto", 1080, 1920))
+        assertEquals(ScreenSizeResolver.AUTO_SIZE_16_9, ScreenSizeResolver.sizeForLaunch("auto", 1080, 1920))
     }
 
     @Test

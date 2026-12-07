@@ -17,6 +17,9 @@ import timber.log.Timber
  */
 object ScreenSizeResolver {
 
+    /** 16:9 for "auto": 1080p, so a TV or external display gets a sharp desktop; games can still pick a lower resolution in their own settings. */
+    const val AUTO_SIZE_16_9 = "1920x1080"
+
     /** Picks the preset whose aspect ratio is closest to a [width] x [height] display. */
     @JvmStatic
     fun presetForDisplay(width: Int, height: Int): String {
@@ -25,7 +28,7 @@ object ScreenSizeResolver {
         return when {
             aspectRatio < 1.5f -> Container.DEFAULT_SCREEN_SIZE_4_3
             aspectRatio < 1.7f -> Container.DEFAULT_SCREEN_SIZE_16_10
-            else -> Container.DEFAULT_SCREEN_SIZE_16_9
+            else -> AUTO_SIZE_16_9
         }
     }
 
